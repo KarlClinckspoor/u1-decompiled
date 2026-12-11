@@ -20,4 +20,5 @@ structure, memory, rendering, timing) is in [../ENGINE.md](../ENGINE.md).
 | [video-sound-input.md](video-sound-input.md) | OUT.EXE: video, keyboard, timing, sound, file I/O |
 | [space-flight.md](space-flight.md) | SPACE.EXE: space flight and combat |
 | [final-battle.md](final-battle.md) | MONDAIN.EXE: the final battle |
+| [changes-since-akalabeth.md](changes-since-akalabeth.md) | what changed for the player since Akalabeth (Ultima 0) |
 | [verification.md](verification.md) | checking the docs against the running game |
