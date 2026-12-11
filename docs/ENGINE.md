@@ -51,7 +51,8 @@ interpretations are marked **(inferred)**; facts that do not come from this repo
 14. Random number generator
 15. Copy protection & platform specifics
 16. Lineage
-17. Open questions / unverified
+17. Changes since Akalabeth
+18. Open questions / unverified
 
 ### The engine at a glance
 
@@ -944,7 +945,7 @@ but 401h paragraphs, allocates a 400h-paragraph (16 KB) block in the remainder, 
 outside the PSP's block for the rest of the session, so the in-place execs can never overwrite it.
 Its purpose is very likely the extra video RAM that the Tandy 1000's 16-colour mode takes from the
 top of system memory **(inferred; outside knowledge about the Tandy 1000's shared video memory)**.
-What reads the word at 0050:0010 is not visible in the game code (section 17).
+What reads the word at 0050:0010 is not visible in the game code (section 18).
 
 ---
 
@@ -1115,11 +1116,77 @@ exec.
   timer, file and RNG code are new. The chain-loading architecture is a shared idea, reimplemented.
 * Whether Origin's library continued into later Origin PC titles cannot be judged from the U2 and
   U3 decompilations (both predate it); a comparison with the later decompilations in this series is
-  open (section 17).
+  open (section 18).
 
 ---
 
-## 17. Open questions / unverified
+## 17. Changes since Akalabeth
+
+How the software differs from the Akalabeth program documented in `u0-decompiled/docs/ENGINE.md`
+(cited below as "u0" with its section numbers; its sources are `u0-decompiled/src/`). The design
+lineage (what ideas recur) is in section 16.1 and is only summarized here.
+
+**A caveat on chronology.** The u0 repository documents the 1997/98 MS-DOS port of Akalabeth, a C++
+program written for DJGPP and Allegro eleven years after this one (u0 1, u0 16). The platform rows
+below therefore say what each program is; they do not show Origin changing an earlier engine. Only the
+design rows can show lineage, and no code is shared (section 16.1). Where the port added something that
+the u0 docs call new in the port (MIDI music, the menu, save and load keys), the row says so.
+
+| aspect | Akalabeth (u0, the port) | Ultima I PC | sources (this doc / u0) |
+|---|---|---|---|
+| platform | 32-bit flat protected mode under a DOS extender (WDOSX in the GOG build, CWSDPMI originally), VGA only | 16-bit real-mode DOS 2.0 or later; CGA, EGA or Tandy, detected at start | 1.6, 15 / u0 1, 13, 15 |
+| language and toolchain | C++, gcc 2.7.2.1 for DJGPP 2.01, `-O0`; Allegro 2.2 and libiostream linked | K&R C, Lattice C 3.10 small model; Origin's library mostly in MASM; Lattice runtime | 1.3 / u0 1 "Toolchain" |
+| program structure | one EXE; five C++ classes, 36 game functions, all state in four locals of `main` | five EXEs (ULTIMA, GEN, OUT, SPACE, MONDAIN) that replace one another with Lattice `execl`; about 400 game functions | 1.1, 2.3 / u0 1 "Source-module map", u0 4 |
+| size | AK.EXE 238962 bytes packed (570462 unpacked); about 100 KB of game code inside a 390 KB image that is mostly Allegro and libc | 198324 bytes for all five EXEs, OUT the largest at 69858 | 1.1 / u0 1, u0 4 "Address space" |
+| engine layer | Allegro (mode set, keyboard interrupt, timer, MIDI) and DJGPP libc | Origin's own support library, 47 modules in `src/origin/` (video, text, keyboard, timer hook, sound, files, RNG, status panel), linked into every EXE | 1.5 / u0 1 "The three layers" |
+| memory | one flat address space; game state under 4 KB on the stack; no overlays, no EMS/XMS | one 64 KB data group per program; the split into five programs, swapped in place through INT 21h AX=4B03h, is the overlay scheme | 1.6, 13 / u0 4, u0 13 |
+| state between parts | none needed: one program | command line (video letter, slot digit, return flag), the 820-byte record in `inuse.u1`, the screen contents | 13.3 / u0 1, u0 4 |
+| data files | AK.DAT, an Allegro datafile (LZSS-packed text with page markers, two unused fonts); five MIDI files; SOUND.CFG | raw memory images: MAP.BIN, TCD.BIN, a CGA, EGA and Tandy variant of every tile and sprite bank, CASTLE.4/.16, NIF.BIN; no compression; all text in the EXEs | 9.2, 10 / u0 9, u0 FORMATS.md |
+| surface map | `int world[21][21]`, rolled by `createworld` at every game start or load | a 168 x 156 map at 4 bits per cell read whole from MAP.BIN, plus `objtab`, a 40-entry table of everything that moves | 5 / u0 5, `akworld.cc createworld` |
+| dungeon level | one 11 x 11 `int` grid in memory, rebuilt on every level change; a monster is stored as `m * 10` added to its cell | the same one-level, rebuild-on-change model; each `dungmap` cell is a struct with terrain, monster id, chest or coffin, and the monster's hit points | 5, [mechanics/dungeons.md](mechanics/dungeons.md) 1 / u0 4 "Encodings", u0 5 |
+| rendering | mode 13h, 256 colours, default palette; only lines, rectangles and text, no bitmaps; a different line colour per level | 320 x 200 in three adapter layouts behind one row-address table; 16 x 16 and 8 x 8 tile blitters, XOR sprites with collision test (SPACE), full-screen pictures; strokes only for dungeon monsters (`drawdmon`) | 6 / u0 6 |
+| dungeon view | per-distance tables from an `atan` formula on the Apple's 280 x 160 picture, scaled to 320 x 166; drawn near to far; monster offsets divided by distance | fixed inset tables `persp1`/`persp2` for depths 0 to 5; drawn far to near; stroke sprites scaled by a right shift per depth | 6.4, 16.1 / u0 6 "The 3-D dungeon view" |
+| text | Allegro's 8 x 8 font, opaque; line input echoed by the BIOS through `cin` | BIOS teletype in graphics mode on every adapter, a 40 x 25 grid, scrolling message area | 6.2 / u0 6, u0 7 |
+| input | Allegro's INT 9 handler and a 256-key buffer; `readkey` blocks; `cin` for numbers and the name | DOS direct console I/O (INT 21h AH=06h) polled with an animated cursor; 1500 empty polls make a Pass; GEN's own name editor | 7 / u0 7 |
+| time | key presses only; delays through Allegro's 1 ms timer callback, so logic and delays do not depend on CPU speed | key-driven in OUT and MONDAIN, but SPACE moves its world on every poll; waits through a BIOS timer hook (INT 1Ch) or retrace; sound length and pitch depend on CPU speed | 3.5 / u0 3 "What drives time" |
+| sound | PC speaker tones through PIT channel 2 (`sound`, `rest`); MIDI music through Allegro, which the u0 docs list as new in the port | PC speaker toggled through port 61h in CPU loops, ten fixed effects, no music; the Noise flag in the record gates it | 8 / u0 8, u0 16 |
+| save | PLAYER.U0, a raw 124-byte struct; the world is not saved but rolled again from the lucky number | `playerN.u1`, a raw 820-byte record that includes the 640-byte object table, so overworld monsters and vehicles are saved; dungeons are not; no header in either | 9.3, [mechanics/save-format.md](mechanics/save-format.md) / u0 9, u0 FORMATS.md |
+| scripting | none; Lord British is a branch on two fields (`lb`) | none; kings, gossip and signs are C code choosing string tables | 10 / u0 10 |
+| AI | every monster steps toward the player each turn, y axis first, no line of sight | overworld and dungeon monsters step one axis toward the player, overworld axis order from the low bit of Lattice `rand()`, dungeon monsters only within 6 steps; town entities wander or approach | 11 / u0 11 |
+| RNG | DJGPP `random()`, reseeded with the lucky number for the stats, the map and each level; DJGPP `rand()`, never seeded, for all combat | Origin's `rndrange` (`x = ror3(x + 9248h)`), seeded from the per-character seed for dungeon walls and the galaxy, from the clock for the rest; Lattice `rand()`, never seeded, only for the overworld axis choice | 14 / u0 14 |
+| copy protection | none | none in the game code; ULTIMA.EXE carries the inert remains of a 1989 loader envelope | 15.1 / u0 15 |
+| code carried over | none from the 1979 program's code; the port follows the BASIC line by line | none from Akalabeth (section 16.1); the PC-speaker module comes from the Ultima III PC library (section 16.2) | 16.1, 16.2 / u0 16 |
+
+**What carried over in design** (section 16.1 has the table and the evidence):
+
+* the 11 x 11 dungeon lattice with an outer wall, ladders at (7,3) and (3,7) swapping by level parity,
+  and the player keeping the same coordinates between levels (`mkdung`, OUTB.C / u0 `akworld.cc`
+  `createdungeon`);
+* levels that are never stored but regenerated by reseeding: Akalabeth's visible lucky number becomes a
+  hidden per-character seed (`plseed`, made by GEN), and Ultima I adds the entrance position, so different
+  entrances give different dungeons (`dungseed`, OUTB.C / u0 14 "Reseeding as a level cache"). Ultima I
+  reseeds from the clock after the walls, so its chests and monsters are not reproducible
+  ([mechanics/dungeons.md](mechanics/dungeons.md) 3);
+* the first-person line view with monsters as stroke lists named on a text line when seen (`drawdung`,
+  `drawdmon` / u0 `akworld.cc` `drawdungeon`, `drawmonsters`);
+* the screen split into a picture over a few text lines, now with a status panel beside the messages
+  (section 6.5 / u0 6 "Screen layout");
+* a monster's place kept in the dungeon map cell itself rather than in a list (section 5 / u0 4
+  "Encodings");
+* one key, one turn, with the monsters' turn and the upkeep (food, death check) after every key
+  (section 3.2 / u0 3 "One dungeon turn") **(inferred: same loop shape, written independently)**;
+* an unseeded library `rand()` next to a seeded generator, in both programs, with the unseeded one doing
+  little in Ultima I (section 14 / u0 14) **(inferred: a coincidence of the two C libraries, not a
+  carry-over)**.
+
+New in Ultima I with no counterpart in Akalabeth at all: the program chain and the `inuse.u1` hand-off,
+the authored maps, multi-adapter video, tile graphics and pictures, the overworld object table, town
+entities, the space sub-engine that moves while the player thinks, the arena, and the disk prompts that retry until
+a file appears (sections 2.3, 5, 6, 9.1).
+
+---
+
+## 18. Open questions / unverified
 
 1. **Library packaging**: the fixed module order points to one object library, but its name, its
    full module list and whether other 1986-87 Origin PC titles linked it are unknown.
