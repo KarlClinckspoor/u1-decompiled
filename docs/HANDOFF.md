@@ -1,6 +1,7 @@
 # Handoff: Ultima I decompilation (u1-decompiled)
 
 State as of 2026-11-12 (C translation integrated). Read this first, then README.md, docs/MAP.md and docs/MATCHING.md.
+docs/LESSONS-DECOMPILATION.md collects what the work taught.
 
 ## Current task (Karl, 2026-11-04): status as of 2026-11-12
 
