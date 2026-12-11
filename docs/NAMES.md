@@ -47,7 +47,7 @@ map has a scope column:
   A private entry for a name that a shared module uses is rejected.
 
 Many record fields have an address name that is the **MONDAIN** address in SPACE and OUT (`D_2058` = record
-start, `D_206E` = hit points); the map renames them by real field (docs/game/save-format.md), and the fields
+start, `D_206E` = hit points); the map renames them by real field (docs/mechanics/save-format.md), and the fields
 that OUT and SPACE name by their own address (`D_3A90` ...) get the same readable names as MONDAIN's.
 
 ## Using the tool

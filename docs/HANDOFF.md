@@ -17,7 +17,7 @@ All four parts are done except the polish items below.
    names) + docs/NAMES.md (8-significant-character rule). Left as F_/D_/U_ addresses: Lattice
    internals, unclear Origin routines/data, SPACE galaxy sub-fields, some OUT BSS blocks.
    Work files, INTEGRATION.md and the other docs still cite address names; names.tsv maps them.
-4. **Mechanics documentation: done** in docs/game/ (15 files: overview, character creation,
+4. **Mechanics documentation: done** in docs/mechanics/ (15 files: overview, character creation,
    title/loader, space flight, final battle, save format, world/map, commands, combat, monsters,
    dungeons, towns/shops/castles, quests, OUT state, video/sound/input). Written from reading
    the code, never run; uncertain readings are marked. Known oddities from the code are listed
@@ -208,7 +208,7 @@ Other tools: `exediff.py` (header, relocations, image), `cmp.py` (object vs EXE)
 5. **Readable names**: rename F_/D_ via .syms plus the sources (the U6 readable pass is the
    model); ScummVM's Ultima 1 engine is a naming reference. Names unique in 8 characters;
    shared with assembly: at most 8. Origin library first (shared by all EXEs).
-6. **Mechanics documentation** in docs/game/ (see "Current task").
+6. **Mechanics documentation** in docs/mechanics/ (see "Current task").
 
 Running agents in parallel: give each a disjoint address range and its own work file in
 `src/gen/work/` (or the EXE's equivalent), point it to docs/MATCHING.md, and integrate their

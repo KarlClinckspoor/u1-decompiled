@@ -13,17 +13,17 @@ This document sits on top of the existing docs and does not repeat them:
 | layout of every EXE (segments, module order, addresses) | [MAP.md](MAP.md) |
 | how Lattice C 3.10 code reads, matching tricks | [MATCHING.md](MATCHING.md), [AGENT_BRIEF.md](AGENT_BRIEF.md) |
 | readable names, the 8-character rule, `names.tsv` | [NAMES.md](NAMES.md) |
-| programs, command lines, data files (top-level map) | [game/overview.md](game/overview.md) |
-| ULTIMA.EXE title and loader | [game/title-and-loader.md](game/title-and-loader.md) |
-| Origin video/keyboard/timer/sound/file routines as OUT uses them | [game/video-sound-input.md](game/video-sound-input.md) |
-| the 820-byte character record | [game/save-format.md](game/save-format.md) |
-| OUT's DGROUP, BSS addresses, screens | [game/out-state.md](game/out-state.md) |
-| overworld, MAP.BIN, TCD.BIN, places | [game/world-and-map.md](game/world-and-map.md) |
-| SPACE.EXE | [game/space-flight.md](game/space-flight.md) |
-| mechanics (combat, monsters, dungeons, towns, quests, commands, GEN, MONDAIN) | the other files in [game/](game/) |
+| programs, command lines, data files (top-level map) | [mechanics/overview.md](mechanics/overview.md) |
+| ULTIMA.EXE title and loader | [mechanics/title-and-loader.md](mechanics/title-and-loader.md) |
+| Origin video/keyboard/timer/sound/file routines as OUT uses them | [mechanics/video-sound-input.md](mechanics/video-sound-input.md) |
+| the 820-byte character record | [mechanics/save-format.md](mechanics/save-format.md) |
+| OUT's DGROUP, BSS addresses, screens | [mechanics/out-state.md](mechanics/out-state.md) |
+| overworld, MAP.BIN, TCD.BIN, places | [mechanics/world-and-map.md](mechanics/world-and-map.md) |
+| SPACE.EXE | [mechanics/space-flight.md](mechanics/space-flight.md) |
+| mechanics (combat, monsters, dungeons, towns, quests, commands, GEN, MONDAIN) | the other files in [mechanics/](mechanics/) |
 
 **Conventions.** Functions and globals are cited by their readable names (the names in the
-current sources, applied from [names.tsv](names.tsv)); the `docs/game/` files still use the old
+current sources, applied from [names.tsv](names.tsv)); the `docs/mechanics/` files still use the old
 address names (`F_xxxx` = code offset, `D_xxxx` = DGROUP offset), and `names.tsv` maps one to the
 other. A code address is the offset in the EXE named (for a shared Origin or Lattice module, the
 address in the EXE whose number the module file carries, usually GEN). "DGROUP xxxx" is an offset
@@ -289,7 +289,7 @@ unless DGROUP, stack, environment and heap fit in 1000h paragraphs (`C.ASM`:
 `src/lclib/BUFSIZ.ASM`) and the environment block that `doexec` builds before an exec; the game
 never allocates.
 
-The memory map of OUT's DGROUP (offsets from [game/out-state.md](game/out-state.md), MAP.md and
+The memory map of OUT's DGROUP (offsets from [mechanics/out-state.md](mechanics/out-state.md), MAP.md and
 `OUTBSS.C`):
 
 ```
@@ -388,13 +388,13 @@ flowchart LR
 ```
 
 (Call sites: `credits` ULTIMA.C, `runout` GEN.C, `execveh` OUTA.C (from `cmdboard`), `toout`
-SPACE.C, `defeat` MONDAIN.C. Argument details: [game/overview.md](game/overview.md) section 1.)
+SPACE.C, `defeat` MONDAIN.C. Argument details: [mechanics/overview.md](mechanics/overview.md) section 1.)
 
 Properties of the chain that follow from the code:
 
 * **There is no way back to DOS.** GEN's menu offers only "Generate new character" and "Continue
   previous game" (`mainmenu`, GEN.C); OUT's Quit saves and continues
-  ([game/commands.md](game/commands.md)); MONDAIN's victory ends in `waittick(0)`, which never returns
+  ([mechanics/commands.md](mechanics/commands.md)); MONDAIN's victory ends in `waittick(0)`, which never returns
   (section 3.5). The only `EXIT` calls are error exits (ULTIMA's adapter and memory checks, OUT's bad
   slot digit, SPACE's `abnormal`, SPACE5.C: "Abnormal program termination", `_EXIT(3)`).
 * **Every `execl` sits in an endless retry loop.** If it returns (the file was not found) the
@@ -456,14 +456,14 @@ flowchart TD
 ```
 
 * Every key, valid or not, costs one turn (`turns` is incremented after the `switch`
-  unconditionally; confirmed by running: [game/verification.md](game/verification.md)).
+  unconditionally; confirmed by running: [mechanics/verification.md](mechanics/verification.md)).
 * `gmode` (DGROUP 8B9A) selects the sub-engine: 0 overworld, 1 town, 2 castle, 3 dungeon. There is
   no state machine object: each command function tests `gmode` itself (e.g. `cmdboard` refuses when
   `gmode != 0`, OUTA.C), and `montrn` (OUTC.C) dispatches the monsters' turn on it.
 * A change of mode is noticed by comparing `gmode` with `prevmode` in the entity code
-  (`entturn`, [game/towns-shops-castles.md](game/towns-shops-castles.md)).
-* The order of events inside a turn is in [game/combat.md](game/combat.md) section 8 and
-  [game/commands.md](game/commands.md) section 1.
+  (`entturn`, [mechanics/towns-shops-castles.md](mechanics/towns-shops-castles.md)).
+* The order of events inside a turn is in [mechanics/combat.md](mechanics/combat.md) section 8 and
+  [mechanics/commands.md](mechanics/commands.md) section 1.
 
 ### 3.3 SPACE: a world that moves while you think
 
@@ -485,7 +485,7 @@ The battle loop (`main`, MONDAIN.C) animates on every poll (`animate`: the magic
 Mondain's frames) but Mondain acts only after a command: `mondstat()` and `mondturn()` run after the
 `switch`. `pollkey` (MONDAIN.C) waits 1 tick after a key, and 2 ticks plus either 1 more tick or
 `vwait(4)` (while the gem bounces) when none came. The arena is therefore as turn-based as OUT; the
-"real-time" impression of [game/final-battle.md](game/final-battle.md) comes from the animation and
+"real-time" impression of [mechanics/final-battle.md](mechanics/final-battle.md) comes from the animation and
 from the 1500-poll auto-Pass, about four minutes **(inferred from the tick counts)**.
 
 ### 3.5 What drives time
@@ -508,7 +508,7 @@ Notes:
   installing the hook (`OR3E5E.ASM`, 3E68). MONDAIN's `endgame` ends with
   `putstr("Press CONTROL-ALT-DEL to Restart")` and `waittick(0)` (MONDAIN.C), which is how the
   victory screen freezes. (This settles the "uncertain" idle in
-  [game/final-battle.md](game/final-battle.md) section 5.)
+  [mechanics/final-battle.md](mechanics/final-battle.md) section 5.)
 * Overworld animation in OUT runs at the poll rate, about six repaints per second from the 3-tick
   idle delay of `keyup` plus the repaint time of `drawview`, so it is paced by the timer but slows
   down on a slow CPU **(inferred)**.
@@ -522,7 +522,7 @@ Notes:
 ### 4.1 The global contract
 
 Every program defines the same small set of globals that the Origin library expects (section 1.5);
-their addresses differ per EXE ([game/overview.md](game/overview.md) section 4 has the table):
+their addresses differ per EXE ([mechanics/overview.md](mechanics/overview.md) section 4 has the table):
 
 | global | meaning | set by |
 |---|---|---|
@@ -538,7 +538,7 @@ their addresses differ per EXE ([game/overview.md](game/overview.md) section 4 h
 ### 4.2 The character record: the one persistent structure
 
 All state that survives a program switch, a save or a restart is the 820-byte record (field table:
-[game/save-format.md](game/save-format.md)). Every program reads it whole at start and writes it
+[mechanics/save-format.md](mechanics/save-format.md)). Every program reads it whole at start and writes it
 whole before leaving, so it is also the inter-process message:
 
 | program | record at | reads from | writes to |
@@ -594,11 +594,11 @@ Each program owns one world model; none of them streams or pages.
 
 | program | world | storage | coordinates | details |
 |---|---|---|---|---|
-| OUT, overworld | 168 x 156 cells, 4 bits each, in four 84 x 78 quarters | `mapbin` (MAP.BIN read whole) + `objtab` for everything that moves | `worldx`, `worldy` in the record; quarter = `quadrant(x, y)` | [game/world-and-map.md](game/world-and-map.md) section 1 |
+| OUT, overworld | 168 x 156 cells, 4 bits each, in four 84 x 78 quarters | `mapbin` (MAP.BIN read whole) + `objtab` for everything that moves | `worldx`, `worldy` in the record; quarter = `quadrant(x, y)` | [mechanics/world-and-map.md](mechanics/world-and-map.md) section 1 |
 | OUT, towns and castles | ten 38 x 18 byte maps | `tcdbin` (TCD.BIN read whole) + `ents[15]` from the templates `enttmpl` | `townx`, `towny`, `townmap` | world-and-map.md section 4 |
-| OUT, dungeons | one 11 x 11 level at a time, regenerated on every level change | `dungmap` | `townx`, `towny` (reused), `dunglvl`, `dungdir` | [game/dungeons.md](game/dungeons.md) |
-| SPACE | 7 x 7 sectors, up to 4 ships, a star and a base each | `galaxy`, generated at every launch from the character seed | `sectx`, `secty`, pixel positions inside a sector | [game/space-flight.md](game/space-flight.md) section 2 |
-| MONDAIN | 19 x 9 arena | `field`, initialised data | `plx`, `ply` | [game/final-battle.md](game/final-battle.md) section 3 |
+| OUT, dungeons | one 11 x 11 level at a time, regenerated on every level change | `dungmap` | `townx`, `towny` (reused), `dunglvl`, `dungdir` | [mechanics/dungeons.md](mechanics/dungeons.md) |
+| SPACE | 7 x 7 sectors, up to 4 ships, a star and a base each | `galaxy`, generated at every launch from the character seed | `sectx`, `secty`, pixel positions inside a sector | [mechanics/space-flight.md](mechanics/space-flight.md) section 2 |
+| MONDAIN | 19 x 9 arena | `field`, initialised data | `plx`, `ply` | [mechanics/final-battle.md](mechanics/final-battle.md) section 3 |
 
 Engine-level points:
 
@@ -628,7 +628,7 @@ Engine-level points:
   The mode is set once, by ULTIMA (section 2.2).
 * **One address table for three layouts.** `mkrowtab` (OR4071) fills `rowtab[200]` with the start
   of each pixel row: CGA `(row & 1) * 2000h + (row >> 1) * 80`, Tandy `(row & 3) * 2000h +
-  (row >> 2) * 160`, EGA `row * 40` ([game/video-sound-input.md](game/video-sound-input.md)
+  (row >> 2) * 160`, EGA `row * 40` ([mechanics/video-sound-input.md](mechanics/video-sound-input.md)
   section 1). Every primitive and blitter computes `rowtab[y] + vidmarg + byte column` and then
   branches on `vidmode` for the pixel packing (4 pixels per byte CGA, 2 Tandy, planar EGA through the
   sequencer map mask at 3C4h/3C5h and the graphics controller at 3CEh).
@@ -658,7 +658,7 @@ is a 40 x 25 grid of 8 x 8 cells. The cursor is the BIOS cursor (`gotoxy`, INT 1
 | `drawtomb` | OOAB9D | tombstone from pixel masks |
 | `blitcga`, `blittand`, `blitega`, `cvtplane` | OU3C6C | full-screen picture: CGA copy, Tandy row copy through `rowtab`, EGA four-plane write; `cvtplane` converts 4-bit pixels to planes once at start |
 | `showbmp` | MONDAIN.C | NIF.BIN as a 1-bit 320-wide image, plotted pixel by pixel |
-| `revealpc`, `plotcell` | ULTIMA.C | title logo stored as rows of `*` characters, revealed in Galois-LFSR order ([game/title-and-loader.md](game/title-and-loader.md)) |
+| `revealpc`, `plotcell` | ULTIMA.C | title logo stored as rows of `*` characters, revealed in Galois-LFSR order ([mechanics/title-and-loader.md](mechanics/title-and-loader.md)) |
 
 ### 6.4 The views
 
@@ -673,9 +673,9 @@ is a 40 x 25 grid of 8 x 8 cells. The cursor is the BIOS cursor (`gotoxy`, INT 1
 * **Dungeon**: a first-person line drawing rebuilt after every turn (`drawdung`, OUTB.C), far to
   near, using two inset tables (`persp1` 0 72 108 126 135 144 and `persp2` 0 36 54 63 68 72, in the
   library's data) for the wall rectangle at depth 0..5, with monster names printed on the message
-  line as they come into view. The algorithm is in [game/dungeons.md](game/dungeons.md) section 8.
+  line as they come into view. The algorithm is in [mechanics/dungeons.md](mechanics/dungeons.md) section 8.
 * **Space**: top view with XOR ship sprites over a black sector, front view with a star field,
-  crosshair and an enemy sprite that grows through seven sizes ([game/space-flight.md](game/space-flight.md)
+  crosshair and an enemy sprite that grows through seven sizes ([mechanics/space-flight.md](mechanics/space-flight.md)
   section 7).
 
 ### 6.5 Screen layout, and the screen as shared state
@@ -715,13 +715,13 @@ draws its "Shld:"/"Fuel:" labels over OUT's "Hits:"/"Food:" and relies on OUT's 
   dropped. While waiting it animates a four-frame cursor (`curglyph`) at the BIOS cursor position
   in the given colour (none for colour 0). After a key it calls `kbdsync`, which sets the BIOS
   keyboard buffer head to its tail (a type-ahead flush), except when the BIOS model byte is FFh
-  (the original IBM PC) ([game/video-sound-input.md](game/video-sound-input.md) section 4).
+  (the original IBM PC) ([mechanics/video-sound-input.md](mechanics/video-sound-input.md) section 4).
 * **Layered helpers**: `keyup()` (OM40A8) = upper-cased `getkey(coltext)` plus a 3-tick wait when
   idle or 1 tick after a key; `waitkey(colour)` (`OR39C5.C`) loops until a key with the same waits;
   `keywait()` gives up after 1500 polls (used for direction prompts); `readnum` (OOAF57) reads up to
   four digits; `pickitem` (OM418A) is the list-box letter chooser of Ready and the shops.
 * **Dispatch**: each `main` has its own `switch` on the key (OUTC.C, SPACE.C, MONDAIN.C; table of
-  OUT's keys in [game/commands.md](game/commands.md) section 2). There is no shared command table.
+  OUT's keys in [mechanics/commands.md](mechanics/commands.md) section 2). There is no shared command table.
   SPACE and MONDAIN answer every letter that has no meaning there with a small "refused" stub that
   prints the command name with "?" and beeps (`cmdboard` ... `cmdxit` in both files), so the whole
   A-Z command set is always live. The digits 8 2 6 4 are aliases for directed attack in OUT and
@@ -730,7 +730,7 @@ draws its "Shld:"/"Fuel:" labels over OUT's "Hits:"/"Food:" and relies on OUT's 
 * **Idle input**: 1500 polls without a key produce a space, i.e. Pass (section 3.1).
 * No mouse, joystick or line-input routine exists; text entry (GEN's name) is GEN's own `readname`.
 * The test harness `tools/ktest.py` hooks exactly this path (INT 21h AH=06h) to script runs
-  ([game/verification.md](game/verification.md)).
+  ([mechanics/verification.md](mechanics/verification.md)).
 
 ---
 
@@ -742,7 +742,7 @@ There is no music. Sound is the PC speaker driven by the CPU:
   nothing. Each routine reads port 61h, clears the timer-gate and speaker bits, and toggles bit 1 in
   a counted loop with a delay loop between toggles, then restores the port. The 8253 timer is not
   used, so pitch and length depend on CPU speed.
-* The ten effects ([game/video-sound-input.md](game/video-sound-input.md) section 6 has the table):
+* The ten effects ([mechanics/video-sound-input.md](mechanics/video-sound-input.md) section 6 has the table):
   0 `sndbuzz` (16 toggles, delay 3E8h), 1 `sndbeep` (48 toggles, delay 163h), 2-4 `sndhit`,
   `sndmatk`, `sndstep` (one sweep loop with 200, 255 and 8 toggles), 5 and 7 `sndmagic`, `sndweap`
   (a duty-cycle warble), 6 `sndfail` (rising sweep), 8 `sndlaser` (falling sweep), 9 `sndhum`.
@@ -780,9 +780,9 @@ There is no music. Sound is the PC speaker driven by the CPU:
   diskette / Hit space to continue...", OUTC.C) and retries forever. A file shorter than requested is
   not an error: `FREAD(buf, n, 1)` returns 0 items, but `_OSERR` stays 0. The game relies on this:
   OUT reads 1632 bytes of the 816-byte CGATOWN.BIN, MONDAIN asks for more Mond tile bytes than the
-  file holds ([game/final-battle.md](game/final-battle.md) section 1).
+  file holds ([mechanics/final-battle.md](mechanics/final-battle.md) section 1).
 * **GEN and ULTIMA use stdio directly.** GEN `fopen`/`fwrite`s the new character and treats failure
-  with its own message ([game/save-format.md](game/save-format.md) section 4); ULTIMA reads the
+  with its own message ([mechanics/save-format.md](mechanics/save-format.md) section 4); ULTIMA reads the
   castle picture with no error handling at all (`ldcastle`, ULTIMA.C).
 * **Load by address.** OUT reads the town tiles to the absolute DGROUP offset A666 inside a BSS
   block (`readfile(dirtab[vidmode + 23], 0xA666, 1632)`, `main`, OUTC.C; the file names are entries
@@ -790,7 +790,7 @@ There is no music. Sound is the PC speaker driven by the CPU:
 
 ### 9.2 Files and formats
 
-The file list with sizes and readers is in [game/overview.md](game/overview.md) section 2. All
+The file list with sizes and readers is in [mechanics/overview.md](mechanics/overview.md) section 2. All
 formats are raw memory images with no header, version or checksum: the record (820 bytes), MAP.BIN
 (nibbles), TCD.BIN (bytes), tile and sprite banks per adapter (CGA 2 bits, EGA/Tandy 4 bits per
 pixel, in the layout the blitter consumes), CASTLE.4/CASTLE.16 (screen images), NIF.BIN (1 bit per
@@ -801,7 +801,7 @@ pixel). There is no compression anywhere. The three adapter variants of every gr
 ### 9.3 Saving and the hand-off file
 
 * **Save** is OUT's Quit command: `savegame` writes the record to `playerN.u1` after copying
-  `lastmon` and `turns` into it; the game goes on ([game/commands.md](game/commands.md)).
+  `lastmon` and `turns` into it; the game goes on ([mechanics/commands.md](mechanics/commands.md)).
 * **`inuse.u1`** is the mailbox between OUT and SPACE/MONDAIN: written by the program that leaves,
   read by the program that starts. OUT reads it instead of `playerN.u1` when started with a third
   argument. Nothing deletes it. Because the character's slot file is only written by Save, a trip to
@@ -828,11 +828,11 @@ player turn (or per frame in SPACE):
 
 | actors | routines (file) | technique | mechanics doc |
 |---|---|---|---|
-| overworld monsters | `worldmon`, `monchase`, `monstepx/y`, `monshoot`, `moncango` (OUTC.C); `spawnmon` | step one axis toward the player, the axis chosen by the low bit of Lattice `rand()` (`lcrand(1, 10) & 1` in `monchase`: the arguments are ignored and the low bit alternates); attack when adjacent or in range | [game/monsters.md](game/monsters.md) |
-| dungeon monsters | `dungmons`, `dungmmov`, `dungmatk` (OUTC.C) | approach in the 11 x 11 grid, a "moved" mark of +1000 in the cell during the turn | monsters.md section 4, [game/dungeons.md](game/dungeons.md) |
-| town entities (guards, jesters, thieves, wenches) | `entturn`, `wander`, `randmove`, `guardapp`, `guardatk` (OUTA.C) | random wander or approach, guards turn hostile on a flag | [game/towns-shops-castles.md](game/towns-shops-castles.md) |
-| space enemies | `fightfrm`, `alienfir`, `randturn`, `newenemy` (SPACE.C) | the enemy drifts toward the crosshair and grows; fires by chance | [game/space-flight.md](game/space-flight.md) section 7 |
-| Mondain | `mondstat`, `mondturn`, `mondmele`, `mondcast` (MONDAIN.C) | a state word (first form, second form, dead) and range checks | [game/final-battle.md](game/final-battle.md) section 4 |
+| overworld monsters | `worldmon`, `monchase`, `monstepx/y`, `monshoot`, `moncango` (OUTC.C); `spawnmon` | step one axis toward the player, the axis chosen by the low bit of Lattice `rand()` (`lcrand(1, 10) & 1` in `monchase`: the arguments are ignored and the low bit alternates); attack when adjacent or in range | [mechanics/monsters.md](mechanics/monsters.md) |
+| dungeon monsters | `dungmons`, `dungmmov`, `dungmatk` (OUTC.C) | approach in the 11 x 11 grid, a "moved" mark of +1000 in the cell during the turn | monsters.md section 4, [mechanics/dungeons.md](mechanics/dungeons.md) |
+| town entities (guards, jesters, thieves, wenches) | `entturn`, `wander`, `randmove`, `guardapp`, `guardatk` (OUTA.C) | random wander or approach, guards turn hostile on a flag | [mechanics/towns-shops-castles.md](mechanics/towns-shops-castles.md) |
+| space enemies | `fightfrm`, `alienfir`, `randturn`, `newenemy` (SPACE.C) | the enemy drifts toward the crosshair and grows; fires by chance | [mechanics/space-flight.md](mechanics/space-flight.md) section 7 |
+| Mondain | `mondstat`, `mondturn`, `mondmele`, `mondcast` (MONDAIN.C) | a state word (first form, second form, dead) and range checks | [mechanics/final-battle.md](mechanics/final-battle.md) section 4 |
 
 The monster census (`nmons`, `nvehs`) is recounted by library routines (`cntmon`, `cntveh`,
 OOB502) and spawning stops above 10 monsters (`main`, OUTC.C).
@@ -846,17 +846,17 @@ docs and are not repeated here.
 
 | rule area | code | doc |
 |---|---|---|
-| character creation (points, race/class bonuses, seed) | `chargen`, `attrscr`, `pickrace`, `pickclas` (GEN.C) | [game/character-creation.md](game/character-creation.md) |
-| movement and terrain | `domove`, `canstep`, `blocked` (OUTA.C); library `terrain`, `stepn`...`stepw` | [game/commands.md](game/commands.md) section 3, [game/world-and-map.md](game/world-and-map.md) |
-| combat (all modes) | `cmdattk`, `aimshot`, `shootdir`, `projectl`, `dunghit`, `dungshot`, `townatk` (OUTA.C) | [game/combat.md](game/combat.md) |
-| magic | `cmdcast`, `splcomb`, `dungspel`, `splprayr`, `spldamg` (OUTA.C); MONDAIN `castspl` and the `spl*` routines | combat.md section 7, [game/dungeons.md](game/dungeons.md) section 7 |
-| food | `foodtick` (OUTC.C), periods `foodper` in the library data | [game/out-state.md](game/out-state.md) |
-| shops, pub, stealing | `shopdisp`, `weapshop`, `armshop`, `foodshop`, `transshp`, `tavern`, `cmdsteal` (OUTB.C/OUTC.C) | [game/towns-shops-castles.md](game/towns-shops-castles.md) |
-| quests, kings, princess, monuments | `kingtrns`, `questdon`, `princess`, `monument` (OUTB.C/OUTC.C) | [game/quests-and-progress.md](game/quests-and-progress.md) |
+| character creation (points, race/class bonuses, seed) | `chargen`, `attrscr`, `pickrace`, `pickclas` (GEN.C) | [mechanics/character-creation.md](mechanics/character-creation.md) |
+| movement and terrain | `domove`, `canstep`, `blocked` (OUTA.C); library `terrain`, `stepn`...`stepw` | [mechanics/commands.md](mechanics/commands.md) section 3, [mechanics/world-and-map.md](mechanics/world-and-map.md) |
+| combat (all modes) | `cmdattk`, `aimshot`, `shootdir`, `projectl`, `dunghit`, `dungshot`, `townatk` (OUTA.C) | [mechanics/combat.md](mechanics/combat.md) |
+| magic | `cmdcast`, `splcomb`, `dungspel`, `splprayr`, `spldamg` (OUTA.C); MONDAIN `castspl` and the `spl*` routines | combat.md section 7, [mechanics/dungeons.md](mechanics/dungeons.md) section 7 |
+| food | `foodtick` (OUTC.C), periods `foodper` in the library data | [mechanics/out-state.md](mechanics/out-state.md) |
+| shops, pub, stealing | `shopdisp`, `weapshop`, `armshop`, `foodshop`, `transshp`, `tavern`, `cmdsteal` (OUTB.C/OUTC.C) | [mechanics/towns-shops-castles.md](mechanics/towns-shops-castles.md) |
+| quests, kings, princess, monuments | `kingtrns`, `questdon`, `princess`, `monument` (OUTB.C/OUTC.C) | [mechanics/quests-and-progress.md](mechanics/quests-and-progress.md) |
 | death and resurrection | `death` (library module `OOC47C`) | combat.md section 9 |
-| experience level, status display, inventory screen | `getlevel` (OM40A8), `showstat`, `ztats` (OM4437) | [game/out-state.md](game/out-state.md) section 5 |
-| space economy (docking fee, fuel, shield, kills) | `dock`, `usefuel`, `useshld`, `cmdlaser` (SPACE.C) | [game/space-flight.md](game/space-flight.md) |
-| the final battle | MONDAIN.C | [game/final-battle.md](game/final-battle.md) |
+| experience level, status display, inventory screen | `getlevel` (OM40A8), `showstat`, `ztats` (OM4437) | [mechanics/out-state.md](mechanics/out-state.md) section 5 |
+| space economy (docking fee, fuel, shield, kills) | `dock`, `usefuel`, `useshld`, `cmdlaser` (SPACE.C) | [mechanics/space-flight.md](mechanics/space-flight.md) |
+| the final battle | MONDAIN.C | [mechanics/final-battle.md](mechanics/final-battle.md) |
 
 The rules engine is split along the program boundary: OUT has no space or Mondain rules and SPACE and
 MONDAIN have no town, shop or dungeon rules; they share only what the library supplies (level,
@@ -972,7 +972,7 @@ Seeding (where each program puts the generator):
 
 The per-character seed in the record is the engine's "level cache": re-seeding with it regenerates
 the same dungeon walls and the same galaxy for one character every time, without storing them
-(confirmed for the galaxy by running: [game/verification.md](game/verification.md)).
+(confirmed for the galaxy by running: [mechanics/verification.md](mechanics/verification.md)).
 
 **Cycle structure of `rndrange`** (computed with a scratch script that iterates the state function
 over all 65536 states): the step is a permutation, so the states fall into disjoint cycles. There are
@@ -982,7 +982,7 @@ a seed equal to a fixed point makes `rndrange` return the same value until the n
 seeds of the form `plseed + small offset`, a dungeon level or a galaxy can in principle be generated
 from a short or constant sequence **(inferred consequence; not observed)**. The reduction by
 repeated subtraction also skews the distribution slightly
-([game/video-sound-input.md](game/video-sound-input.md) section 7).
+([mechanics/video-sound-input.md](mechanics/video-sound-input.md) section 7).
 
 ---
 
@@ -1131,17 +1131,17 @@ exec.
    not measured; the effect of drawing time on slow CPUs is unmeasured.
 5. **The "fatal collision" when switching views at high speed** (SPACE manual) has no special code;
    whether it emerges from the XOR collision test after a view change is not verified
-   ([game/space-flight.md](game/space-flight.md)).
+   ([mechanics/space-flight.md](mechanics/space-flight.md)).
 6. **Short-cycle seeds** (section 14): whether any real character seed plus dungeon offset hits a
    short cycle or a fixed point of `rndrange` has not been searched for.
 7. **Real element types of OUT's and SPACE's BSS** (`OUTBSS.C`, `SPBSS.C` are `char[]` blocks;
    [HANDOFF.md](HANDOFF.md), "Open polish").
 8. **Stale statements in other docs** found while writing this one: [../README.md](../README.md)
    and the older tables of [HANDOFF.md](HANDOFF.md) still describe the game code of ULTIMA, OUT,
-   SPACE and MONDAIN as assembly stand-ins (it is C now); [game/space-flight.md](game/space-flight.md)
+   SPACE and MONDAIN as assembly stand-ins (it is C now); [mechanics/space-flight.md](mechanics/space-flight.md)
    says `fightfrm` (F_3330) is kept as assembly (it is C now, `src/space/INTEGRATION.md`);
-   [game/overview.md](game/overview.md) says OUT is "being integrated separately";
-   [game/final-battle.md](game/final-battle.md) section 5's uncertain idle is `waittick(0)`
+   [mechanics/overview.md](mechanics/overview.md) says OUT is "being integrated separately";
+   [mechanics/final-battle.md](mechanics/final-battle.md) section 5's uncertain idle is `waittick(0)`
    (section 3.5).
 9. **INT 24h vector across the exec** (section 13.2) is reasoned from DOS semantics, not tested.
 10. **Lineage beyond U3**: the Origin library's sound, timer and file conventions should be compared
