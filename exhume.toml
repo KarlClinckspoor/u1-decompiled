@@ -1,0 +1,20 @@
+# Settings for tools/repocheck.py (Exhume's repocheck with additions). Exhume's own
+# tools/repocheck.py reads ban and allow from here too.
+[repocheck]
+# Ultima I's game data, besides the executables, objects and libraries repocheck always bans
+# (its maps and tiles are BIN): the pictures for EGA and Tandy (16) and CGA (4). Saved games
+# and dialogue exports are allowed: the owner decided they are fine to publish (2026-12-11).
+ban = ["16", "4"]
+# Game files without an extension, and anything exported from the game's data (regular
+# expressions on the path, case-insensitive).
+forbid = []
+# Paths exempt from the binary checks.
+allow = []
+# Third-party code under its own licence and rules: not checked at all.
+skip = []
+# Copyright notices of software the repository must never hold (regular expressions, written so
+# that they do not match themselves): Lattice C, and Microsoft's MASM and LINK.
+notices = ['Lattice,?[ ]Inc', 'Microsoft[ ]Corporation', 'Microsoft[ ][(]R[)]']
+
+# Files that must never be committed under any name, by SHA-256 (none recorded yet).
+[repocheck.hashes]
