@@ -55,4 +55,5 @@ neither is set (7-Zip is looked for in `Program Files` too). The disassembly too
   `gen.syms` (names of every function and global by address)
 - `tools/`: build, compare, disassembly and generation tools (docs/MATCHING.md explains the loop)
 - `docs/HANDOFF.md`: state and next steps; `docs/MAP.md`: layout of the executables;
-  `docs/MATCHING.md`: how Lattice C 3.10 code reads
+  `docs/MATCHING.md`: how Lattice C 3.10 code reads; `docs/LESSONS-DECOMPILATION.md`: what
+  the work taught
